@@ -1,0 +1,64 @@
+{
+  "name": "pilot-remote",
+  "version": "0.1.0",
+  "private": true,
+  "displayName": "Pilot Remote",
+  "description": "Expose Copilot agent state for remote monitoring",
+  "publisher": "pilot-remote",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pilot-remote.start",
+        "title": "Pilot Remote: Start Server"
+      },
+      {
+        "command": "pilot-remote.stop",
+        "title": "Pilot Remote: Stop Server"
+      },
+      {
+        "command": "pilot-remote.status",
+        "title": "Pilot Remote: Show Status"
+      }
+    ],
+    "configuration": {
+      "title": "Pilot Remote",
+      "properties": {
+        "pilotRemote.port": {
+          "type": "number",
+          "default": 0,
+          "description": "WebSocket port (0 = auto-assign). Each VS Code instance gets its own port."
+        },
+        "pilotRemote.aggregatorUrl": {
+          "type": "string",
+          "default": "ws://localhost:9500",
+          "description": "URL of the aggregator service"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "watch": "npm run build -- --watch",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@pilot-remote/shared": "*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.13",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.6.0"
+  }
+}

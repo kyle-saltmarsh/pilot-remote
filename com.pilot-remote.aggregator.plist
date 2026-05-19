@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.pilot-remote.aggregator</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/node</string>
+        <string>/Users/milamber/Documents/extra_curricular/pilot-remote/packages/aggregator/dist/index.js</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/milamber/Documents/extra_curricular/pilot-remote/packages/aggregator</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/milamber/Documents/extra_curricular/pilot-remote/logs/aggregator.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/milamber/Documents/extra_curricular/pilot-remote/logs/aggregator.err</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>NODE_ENV</key>
+        <string>production</string>
+    </dict>
+</dict>
+</plist>

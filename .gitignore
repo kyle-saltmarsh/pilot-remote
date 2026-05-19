@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+*.vsix
+config.json
+certs/
+logs/
+.DS_Store
+*.tsbuildinfo

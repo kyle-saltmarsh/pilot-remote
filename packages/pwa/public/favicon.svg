@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="22" fill="#0d1117"/>
+  <rect x="4" y="4" width="92" height="92" rx="18" fill="none" stroke="#30363d" stroke-width="1.5"/>
+  <!-- Lightning bolt -->
+  <path d="M54 18 L38 52 L50 52 L46 82 L62 48 L50 48 Z" fill="#58a6ff"/>
+  <!-- Status dot -->
+  <circle cx="76" cy="24" r="8" fill="#3fb950"/>
+  <circle cx="76" cy="24" r="8" fill="#3fb950" opacity="0.4">
+    <animate attributeName="r" values="8;12;8" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.4;0;0.4" dur="2s" repeatCount="indefinite"/>
+  </circle>
+</svg>
