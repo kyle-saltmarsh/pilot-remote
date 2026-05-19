@@ -19,6 +19,22 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
 
   const hasSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
+  // Swipe-back gesture
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY.current);
+    // Swipe right from left edge, horizontal > vertical
+    if (dx > 80 && dy < 100 && touchStartX.current < 50) {
+      onBack();
+    }
+  };
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [thread.messages.length]);
@@ -68,7 +84,7 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
   };
 
   return (
-    <div style={styles.container}>
+    <div style={styles.container} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
       <header style={styles.header}>
         <button onClick={onBack} style={styles.backButton}>
           ‹ Back
@@ -185,11 +201,29 @@ function AssistantBubble({ msg }: { msg: ChatMessage }) {
     return <CollapsibleThinking items={thinking} />;
   }
 
-  // Text message (with or without parts)
+  // Text message (with or without parts) — collapsible if long
+  const lineCount = msg.content.split("\n").length;
+  const isLong = lineCount > 12 || msg.content.length > 800;
+
+  return <CollapsibleText msg={msg} isLong={isLong} />;
+}
+
+function CollapsibleText({ msg, isLong }: { msg: ChatMessage; isLong: boolean }) {
+  const [expanded, setExpanded] = useState(!isLong);
+
+  const displayContent = expanded
+    ? msg.content
+    : msg.content.split("\n").slice(0, 8).join("\n");
+
   return (
     <div style={{ ...styles.message, ...styles.assistantMessage }}>
       <div style={styles.messageRole}>Agent</div>
-      <Markdown content={msg.content} />
+      <Markdown content={displayContent} />
+      {isLong && (
+        <button onClick={() => setExpanded(!expanded)} style={styles.showMoreButton}>
+          {expanded ? "▴ Show less" : `▾ Show more (${msg.content.split("\\n").length} lines)`}
+        </button>
+      )}
     </div>
   );
 }
@@ -591,5 +625,16 @@ const styles: Record<string, React.CSSProperties> = {
     padding: "8px 4px",
     flexShrink: 0,
     fontFamily: "inherit",
+  },
+  showMoreButton: {
+    background: "none",
+    border: "none",
+    color: "var(--accent)",
+    fontSize: 12,
+    fontWeight: 600,
+    cursor: "pointer",
+    padding: "6px 0 0",
+    fontFamily: "inherit",
+    textAlign: "left" as const,
   },
 };

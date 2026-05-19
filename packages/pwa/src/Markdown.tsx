@@ -1,8 +1,24 @@
+import { useState, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import type { ComponentPropsWithoutRef } from "react";
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = useCallback(() => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }, [text]);
+  return (
+    <button onClick={handleCopy} style={styles.copyButton}>
+      {copied ? "✓ Copied" : "Copy"}
+    </button>
+  );
+}
 
 export function Markdown({ content }: { content: string }) {
   return (
@@ -20,6 +36,7 @@ export function Markdown({ content }: { content: string }) {
                 <div style={styles.codeBlockWrapper}>
                   <div style={styles.codeBlockHeader}>
                     <span style={styles.codeBlockLang}>{match[1]}</span>
+                    <CopyButton text={codeString} />
                   </div>
                   <SyntaxHighlighter
                     style={oneDark}
@@ -121,9 +138,22 @@ const styles: Record<string, React.CSSProperties> = {
     border: "1px solid var(--border)",
   },
   codeBlockHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
     background: "rgba(255,255,255,0.05)",
     padding: "4px 12px",
     borderBottom: "1px solid var(--border)",
+  },
+  copyButton: {
+    background: "none",
+    border: "1px solid var(--border)",
+    color: "var(--text-dim)",
+    fontSize: 11,
+    borderRadius: 6,
+    padding: "2px 8px",
+    cursor: "pointer",
+    fontFamily: "inherit",
   },
   codeBlockLang: {
     fontSize: 11,

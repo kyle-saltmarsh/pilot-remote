@@ -14,6 +14,7 @@ interface DashboardProps {
 
 export function Dashboard({ instances, connected, viewedAt, notificationCount, onSelectThread, onShowNotifications }: DashboardProps) {
   const [filter, setFilter] = useState<FilterStatus>("all");
+  const [search, setSearch] = useState("");
 
   const totalThreads = instances.reduce((sum, i) => sum + i.threads.length, 0);
   const workingCount = instances.reduce(
@@ -34,11 +35,17 @@ export function Dashboard({ instances, connected, viewedAt, notificationCount, o
   );
 
   // Filter instances to only show those with matching threads (or all)
+  const searchLower = search.toLowerCase();
   const filteredInstances = instances.map((instance) => ({
     ...instance,
-    threads: filter === "all"
-      ? instance.threads.filter((t) => t.status !== "idle" || t.messages.length > 0)
-      : instance.threads.filter((t) => t.status === filter),
+    threads: instance.threads.filter((t) => {
+      const statusMatch = filter === "all"
+        ? t.status !== "idle" || t.messages.length > 0
+        : t.status === filter;
+      const searchMatch = !search || t.label.toLowerCase().includes(searchLower)
+        || instance.projectName.toLowerCase().includes(searchLower);
+      return statusMatch && searchMatch;
+    }),
   })).filter((instance) => instance.threads.length > 0);
 
   return (
@@ -65,6 +72,28 @@ export function Dashboard({ instances, connected, viewedAt, notificationCount, o
           </div>
         </div>
       </header>
+
+      {/* Reconnection banner */}
+      {!connected && (
+        <div style={styles.reconnectBanner}>
+          <span style={styles.reconnectDot} />
+          Reconnecting to aggregator…
+        </div>
+      )}
+
+      {/* Search bar */}
+      <div style={styles.searchRow}>
+        <input
+          type="text"
+          placeholder="Search threads…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={styles.searchInput}
+        />
+        {search && (
+          <button onClick={() => setSearch("")} style={styles.searchClear}>✕</button>
+        )}
+      </div>
 
       {/* Filter tabs */}
       <div style={styles.filterRow}>
@@ -279,6 +308,51 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: "50%",
     display: "inline-block",
     flexShrink: 0,
+  },
+  reconnectBanner: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    padding: "8px 20px",
+    background: "var(--yellow)",
+    color: "#0d1117",
+    fontSize: 13,
+    fontWeight: 600,
+    flexShrink: 0,
+  },
+  reconnectDot: {
+    width: 8,
+    height: 8,
+    borderRadius: "50%",
+    background: "#0d1117",
+    animation: "pulse 1.5s ease-in-out infinite",
+    flexShrink: 0,
+  },
+  searchRow: {
+    display: "flex",
+    gap: 8,
+    padding: "8px 20px 0",
+    flexShrink: 0,
+  },
+  searchInput: {
+    flex: 1,
+    padding: "8px 14px",
+    borderRadius: 20,
+    border: "1px solid var(--border)",
+    background: "var(--bg)",
+    color: "var(--text)",
+    fontSize: 14,
+    outline: "none",
+    fontFamily: "inherit",
+  },
+  searchClear: {
+    background: "none",
+    border: "none",
+    color: "var(--text-dim)",
+    fontSize: 16,
+    cursor: "pointer",
+    padding: "4px 8px",
+    fontFamily: "inherit",
   },
   filterRow: {
     display: "flex",

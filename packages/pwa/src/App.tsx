@@ -86,6 +86,22 @@ export function App() {
     }).catch((err) => console.warn("[Push] Failed to subscribe:", err));
   }, [connected, registerPush]);
 
+  // Update app badge with unread done thread count
+  useEffect(() => {
+    const unreadCount = instances.reduce((sum, inst) =>
+      sum + inst.threads.filter((t) =>
+        t.status === "done" && (viewedAt[t.threadId] ?? 0) < t.updatedAt
+      ).length, 0
+    );
+    if ("setAppBadge" in navigator) {
+      if (unreadCount > 0) {
+        (navigator as unknown as { setAppBadge: (n: number) => void }).setAppBadge(unreadCount);
+      } else {
+        (navigator as unknown as { clearAppBadge: () => void }).clearAppBadge();
+      }
+    }
+  }, [instances, viewedAt]);
+
   const handleLogin = useCallback(
     (newToken: string) => {
       localStorage.setItem("pilot-remote-token", newToken);
