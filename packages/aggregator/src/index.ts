@@ -110,11 +110,12 @@ function handleExtensionMessage(ws: WebSocket, msg: ExtensionToAggregatorMessage
   switch (msg.type) {
     case "register": {
       extensionSockets.set(msg.instanceId, ws);
+      const existing = instances.get(msg.instanceId);
       const instance: VSCodeInstance = {
         instanceId: msg.instanceId,
         projectName: msg.projectName,
         workspacePath: msg.workspacePath,
-        threads: [],
+        threads: existing?.threads ?? [],
         connected: true,
         lastHeartbeat: Date.now(),
       };
@@ -131,6 +132,11 @@ function handleExtensionMessage(ws: WebSocket, msg: ExtensionToAggregatorMessage
       const instance = instances.get(msg.instanceId);
       if (instance) {
         instance.lastHeartbeat = Date.now();
+        if (!instance.connected) {
+          instance.connected = true;
+          broadcastToPwa({ type: "instance-update", instance });
+          console.log(`[Heartbeat] Instance ${instance.projectName} reconnected`);
+        }
       }
       break;
     }
@@ -172,6 +178,21 @@ function startPwaServer(config: Config) {
     if (req.url === "/api/vapid-key") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ key: config.vapidPublicKey }));
+      return;
+    }
+
+    // Debug: show current instance state
+    if (req.url === "/api/debug/state") {
+      const state = Array.from(instances.values()).map((i) => ({
+        instanceId: i.instanceId.slice(0, 8),
+        projectName: i.projectName,
+        connected: i.connected,
+        threads: i.threads.length,
+        lastHeartbeat: Math.floor((Date.now() - i.lastHeartbeat) / 1000) + "s ago",
+        hasSocket: extensionSockets.has(i.instanceId),
+      }));
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ instances: state, pwaClients: pwaSockets.size }, null, 2));
       return;
     }
 

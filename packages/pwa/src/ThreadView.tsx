@@ -12,6 +12,7 @@ interface ThreadViewProps {
 
 export function ThreadView({ instance, thread, onBack, onReply, onCommand }: ThreadViewProps) {
   const [input, setInput] = useState("");
+  const [pendingMessages, setPendingMessages] = useState<Array<{ id: string; content: string; timestamp: number }>>([]);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<unknown>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -37,7 +38,14 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [thread.messages.length]);
+  }, [thread.messages.length, pendingMessages.length]);
+
+  // Clear pending messages once real messages arrive containing the same content
+  useEffect(() => {
+    if (pendingMessages.length === 0) return;
+    const realContents = new Set(thread.messages.filter((m) => m.role === "user").map((m) => m.content));
+    setPendingMessages((prev) => prev.filter((p) => !realContents.has(p.content)));
+  }, [thread.messages, pendingMessages.length]);
 
   useEffect(() => {
     if (messagesContainerRef.current) {
@@ -47,7 +55,9 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
 
   const handleSend = () => {
     if (input.trim()) {
-      onReply(input.trim());
+      const content = input.trim();
+      setPendingMessages((prev) => [...prev, { id: `pending-${Date.now()}`, content, timestamp: Date.now() }]);
+      onReply(content);
       setInput("");
     }
   };
@@ -115,6 +125,14 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
             <div style={styles.pendingText}>{thread.pendingQuestion}</div>
           </div>
         )}
+
+        {pendingMessages.map((pm) => (
+          <div key={pm.id} style={{ ...styles.message, ...styles.userMessage, opacity: 0.6 }}>
+            <div style={styles.messageRole}>You</div>
+            <div style={styles.messageContent}>{pm.content}</div>
+            <div style={styles.messageTime}>Sending…</div>
+          </div>
+        ))}
 
         <div ref={messagesEndRef} />
       </div>
