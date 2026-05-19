@@ -12,8 +12,12 @@ interface ThreadViewProps {
 
 export function ThreadView({ instance, thread, onBack, onReply, onCommand }: ThreadViewProps) {
   const [input, setInput] = useState("");
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<unknown>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  const hasSpeech = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -37,6 +41,30 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
       e.preventDefault();
       handleSend();
     }
+  };
+
+  const toggleVoice = () => {
+    if (listening) {
+      (recognitionRef.current as { stop: () => void } | null)?.stop();
+      setListening(false);
+      return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const SpeechRecognitionCtor = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognitionCtor) return;
+    const recognition = new SpeechRecognitionCtor();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = "en-AU";
+    recognition.onresult = (event: { results: { 0: { 0: { transcript: string } } } }) => {
+      const transcript = event.results[0]?.[0]?.transcript ?? "";
+      if (transcript) setInput((prev) => (prev ? prev + " " : "") + transcript);
+    };
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    recognitionRef.current = recognition;
+    recognition.start();
+    setListening(true);
   };
 
   return (
@@ -90,6 +118,19 @@ export function ThreadView({ instance, thread, onBack, onReply, onCommand }: Thr
       )}
 
       <div style={styles.inputBar}>
+        {hasSpeech && (
+          <button
+            type="button"
+            onClick={toggleVoice}
+            style={{
+              ...styles.micButton,
+              color: listening ? "var(--red)" : "var(--text-dim)",
+              ...(listening ? { animation: "pulse 1s ease-in-out infinite" } : {}),
+            }}
+          >
+            🎙
+          </button>
+        )}
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -541,5 +582,14 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 15,
     fontWeight: 600,
     cursor: "pointer",
+  },
+  micButton: {
+    background: "none",
+    border: "none",
+    fontSize: 20,
+    cursor: "pointer",
+    padding: "8px 4px",
+    flexShrink: 0,
+    fontFamily: "inherit",
   },
 };

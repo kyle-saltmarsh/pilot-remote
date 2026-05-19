@@ -7,10 +7,12 @@ interface DashboardProps {
   instances: VSCodeInstance[];
   connected: boolean;
   viewedAt: Record<string, number>;
+  notificationCount: number;
   onSelectThread: (instanceId: string, threadId: string) => void;
+  onShowNotifications: () => void;
 }
 
-export function Dashboard({ instances, connected, viewedAt, onSelectThread }: DashboardProps) {
+export function Dashboard({ instances, connected, viewedAt, notificationCount, onSelectThread, onShowNotifications }: DashboardProps) {
   const [filter, setFilter] = useState<FilterStatus>("all");
 
   const totalThreads = instances.reduce((sum, i) => sum + i.threads.length, 0);
@@ -47,14 +49,20 @@ export function Dashboard({ instances, connected, viewedAt, onSelectThread }: Da
           <div style={styles.logo}>⚡</div>
           <h1 style={styles.title}>Pilot Remote</h1>
         </div>
-        <div style={styles.statusBadge}>
-          <span
-            style={{
-              ...styles.dot,
-              backgroundColor: connected ? "var(--green)" : "var(--red)",
-            }}
-          />
-          {connected ? "Live" : "Offline"}
+        <div style={styles.headerRight}>
+          <button onClick={onShowNotifications} style={styles.bellButton}>
+            🔔
+            {notificationCount > 0 && <span style={styles.bellBadge}>{notificationCount > 99 ? "99+" : notificationCount}</span>}
+          </button>
+          <div style={styles.statusBadge}>
+            <span
+              style={{
+                ...styles.dot,
+                backgroundColor: connected ? "var(--green)" : "var(--red)",
+              }}
+            />
+            {connected ? "Live" : "Offline"}
+          </div>
         </div>
       </header>
 
@@ -238,6 +246,32 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 13,
     color: "var(--text-dim)",
     fontWeight: 500,
+  },
+  headerRight: {
+    display: "flex",
+    alignItems: "center",
+    gap: 12,
+  },
+  bellButton: {
+    position: "relative" as const,
+    background: "none",
+    border: "none",
+    fontSize: 20,
+    cursor: "pointer",
+    padding: 4,
+  },
+  bellBadge: {
+    position: "absolute" as const,
+    top: -2,
+    right: -4,
+    background: "var(--red)",
+    color: "#fff",
+    fontSize: 9,
+    fontWeight: 700,
+    borderRadius: 8,
+    padding: "1px 4px",
+    minWidth: 14,
+    textAlign: "center" as const,
   },
   dot: {
     width: 8,

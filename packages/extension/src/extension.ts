@@ -46,6 +46,11 @@ export function activate(context: vscode.ExtensionContext) {
     aggregatorClient?.sendStateUpdate(agentMonitor!.getThreads());
   });
 
+  // Forward notification events (status transitions) to aggregator for push
+  agentMonitor.onNotification((event) => {
+    aggregatorClient?.sendNotification(event);
+  });
+
   // Handle replies from phone
   aggregatorClient.onReply((threadId, content) => {
     agentMonitor?.sendReply(threadId, content);

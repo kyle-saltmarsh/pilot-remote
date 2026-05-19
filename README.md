@@ -79,9 +79,13 @@ Your PWA is now at `https://<your-mac>.tailnet-name.ts.net` — add it to your i
 
 MVP — core structure is in place. Key areas for iteration:
 
-- [ ] Agent state detection: enhance the Copilot JSONL/Chat API hooks in the extension
-- [ ] Service worker for push notifications in the PWA
-- [ ] Tailscale HTTPS integration testing
-- [ ] PWA "Add to Home Screen" flow
-- [ ] Notification history / log view
-- [ ] Voice-to-text replies
+- [x] Agent state detection: Copilot chatSessions JSONL diff-based monitoring
+- [x] Push notifications via Web Push API (VAPID + service worker)
+- [x] Tailscale HTTPS integration (`tailscale serve --bg 9501`)
+- [x] PWA "Add to Home Screen" install prompt banner
+- [x] Notification history / log view
+- [x] Voice-to-text replies (Web Speech API)
+- [x] Thread filtering by status (All/Active/Waiting/Done/Idle)
+- [x] Markdown rendering for agent messages
+- [x] Unread/read tracking with color indicators
+- [x] iOS-optimized mobile layout
